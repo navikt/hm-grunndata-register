@@ -28,7 +28,8 @@ data class Iso22 (
     val createdBy: String = REGISTER,
     val updatedBy: String = REGISTER,
     val created: LocalDateTime = LocalDateTime.now(),
-    val updated: LocalDateTime = LocalDateTime.now()
+    val updated: LocalDateTime = LocalDateTime.now(),
+    val isActive: Boolean = true,
 )
 
 data class Iso22DTO (
@@ -45,7 +46,7 @@ data class Iso22DTO (
     val createdBy: String = REGISTER,
     val updatedBy: String = REGISTER,
     val created: LocalDateTime = LocalDateTime.now(),
-    val updated: LocalDateTime = LocalDateTime.now()
+    val updated: LocalDateTime = LocalDateTime.now(),
 )
 
 fun Iso22.toRapidDTO(): IsoCategory22DTO = IsoCategory22DTO(
