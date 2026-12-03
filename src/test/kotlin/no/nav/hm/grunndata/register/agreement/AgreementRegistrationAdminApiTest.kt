@@ -231,16 +231,18 @@ class AgreementRegistrationAdminApiTest(private val apiClient: AgreementRegistra
             adminAgreement.agreementStatus shouldBe AgreementStatus.ACTIVE
         }
 
-        apiClient.findAgreementsJson(
-                jwt = jwt,
-                agreementStatus = AgreementStatus.INACTIVE,
-                filter = "EXPIRING",
-            ).contains("\"content\":[]") shouldBe true
-        apiClient.findAgreementsJson(
-                jwt = jwt,
-                excludedAgreementStatus = AgreementStatus.ACTIVE,
-                filter = "EXPIRING",
-            ).contains("\"content\":[]") shouldBe true
+        val inactivePageJson = apiClient.findAgreementsJson(
+            jwt = jwt,
+            agreementStatus = AgreementStatus.INACTIVE,
+            filter = "EXPIRING",
+        )
+        ObjectMapper().readTree(inactivePageJson)["content"].size() shouldBe 0
+        val activeExcludedPageJson = apiClient.findAgreementsJson(
+            jwt = jwt,
+            excludedAgreementStatus = AgreementStatus.ACTIVE,
+            filter = "EXPIRING",
+        )
+        ObjectMapper().readTree(activeExcludedPageJson)["content"].size() shouldBe 0
 
         apiClient.findAgreements(
             jwt = jwt,
