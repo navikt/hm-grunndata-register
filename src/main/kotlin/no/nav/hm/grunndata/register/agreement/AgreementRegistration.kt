@@ -136,6 +136,14 @@ data class AgreementBasicInformationDto(
     val agreementStatus: AgreementStatus,
 )
 
+data class AgreementAdminBasicInformationDto(
+    val id: UUID,
+    val title: String,
+    val reference: String,
+    val agreementStatus: AgreementStatus,
+    val expired: LocalDateTime,
+)
+
 fun AgreementDTO.toData(): AgreementData =
     AgreementData(
         resume = resume,
@@ -152,6 +160,15 @@ fun AgreementRegistration.toBasicInformationDto(): AgreementBasicInformationDto 
         title = title,
         reference = reference,
         agreementStatus = agreementStatus,
+    )
+
+fun AgreementRegistration.toAdminBasicInformationDto(): AgreementAdminBasicInformationDto =
+    AgreementAdminBasicInformationDto(
+        id = id,
+        title = title,
+        reference = reference,
+        agreementStatus = agreementStatus,
+        expired = expired,
     )
 
 fun AgreementRegistrationDTO.toEntity(): AgreementRegistration =

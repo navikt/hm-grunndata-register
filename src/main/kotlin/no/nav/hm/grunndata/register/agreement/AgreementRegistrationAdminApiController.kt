@@ -18,7 +18,9 @@ import io.micronaut.http.annotation.RequestBean
 import io.micronaut.security.annotation.Secured
 import io.micronaut.security.authentication.Authentication
 import io.swagger.v3.oas.annotations.tags.Tag
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.UUID
 import no.nav.hm.grunndata.rapid.dto.AgreementPost
 import no.nav.hm.grunndata.rapid.dto.AgreementStatus
@@ -42,8 +44,8 @@ class AgreementRegistrationAdminApiController(private val agreementRegistrationS
     suspend fun findAgreements(
         @RequestBean criteria: AgreementAdminCriteria,
         pageable: Pageable
-    ): Page<AgreementBasicInformationDto> {
-        return agreementRegistrationService.findAll(buildCriteriaSpec(criteria), pageable)
+    ): Page<AgreementAdminBasicInformationDto> {
+        return agreementRegistrationService.findAllAdmin(buildCriteriaSpec(criteria), pageable)
     }
 
     private fun buildCriteriaSpec(criteria: AgreementAdminCriteria): PredicateSpecification<AgreementRegistration>? =
@@ -60,6 +62,11 @@ class AgreementRegistrationAdminApiController(private val agreementRegistrationS
                         root[AgreementRegistration::expired] lessThan LocalDateTime.now()
                     } else if (criteria.filter == "FUTURE") {
                         root[AgreementRegistration::published] greaterThan LocalDateTime.now()
+                    } else if (criteria.filter == "EXPIRING") {
+                        val today = LocalDate.now(ZoneId.of("Europe/Oslo"))
+                        root[AgreementRegistration::agreementStatus] eq AgreementStatus.ACTIVE
+                        root[AgreementRegistration::expired] greaterThanOrEqualTo today.atStartOfDay()
+                        root[AgreementRegistration::expired] lessThan today.plusDays(15).atStartOfDay()
                     }
                 }
                 criteria.createdByUser?.let { root[AgreementRegistration::createdByUser] eq it }
