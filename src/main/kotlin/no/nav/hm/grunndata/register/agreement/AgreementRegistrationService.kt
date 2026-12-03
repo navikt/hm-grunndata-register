@@ -59,6 +59,12 @@ open class AgreementRegistrationService(
     ): Page<AgreementBasicInformationDto> =
         agreementRegistrationRepository.findAll(spec, pageable).map { it.toBasicInformationDto() }
 
+    open suspend fun findAllAdmin(
+        spec: PredicateSpecification<AgreementRegistration>?,
+        pageable: Pageable
+    ): Page<AgreementAdminBasicInformationDto> =
+        agreementRegistrationRepository.findAll(spec, pageable).map { it.toAdminBasicInformationDto() }
+
     open suspend fun findByReference(reference: String): AgreementRegistrationDTO? =
         agreementRegistrationRepository.findByReference(reference)?.toDTO()
 
