@@ -18,9 +18,9 @@ class Iso16ToIso22UtilTest {
         val isoCategoryRepository = mockk<IsoCategoryRegistrationRepository>(relaxed = true)
         val isoMapRepository = mockk<IsoMapRepository>(relaxed = true)
         val iso22Repository = mockk<Iso22Repository>(relaxed = true)
-        val isoMapper = mockk<IsoMapper>(relaxed = true)
+        val isoMapService = mockk<IsoMapService>(relaxed = true)
 
-        val util = Iso16ToIso22Util(isoCategoryRepository, isoMapRepository, iso22Repository, isoMapper)
+        val util = Iso16ToIso22Util(isoCategoryRepository, isoMapRepository, iso22Repository, isoMapService)
 
         val iso16Nat = IsoCategoryRegistration(
             isoCode = "12345678",
@@ -32,14 +32,14 @@ class Iso16ToIso22UtilTest {
             isoLevel = 4
         )
 
-        val mapped = IsoMap(
+        val mapped = IsoMapDTO(
             code16 = "12345678",
             code22 = "12345678",
             mapEnum = listOf(IsoMapEnum.SAME),
             verified = true
         )
 
-        coEvery { isoMapper.mapIso16To22("12345678") } returns mapped
+        coEvery { isoMapService.mapIso16To22("12345678") } returns mapped
         coEvery { isoMapRepository.findByCode16AndCode22("12345678", "12345678") } returns null
         coEvery { isoMapRepository.save(any()) } returnsArgument 0
 
@@ -66,9 +66,9 @@ class Iso16ToIso22UtilTest {
         val isoCategoryRepository = mockk<IsoCategoryRegistrationRepository>(relaxed = true)
         val isoMapRepository = mockk<IsoMapRepository>(relaxed = true)
         val iso22Repository = mockk<Iso22Repository>(relaxed = true)
-        val isoMapper = mockk<IsoMapper>(relaxed = true)
+        val isoMapService = mockk<IsoMapService>(relaxed = true)
 
-        val util = Iso16ToIso22Util(isoCategoryRepository, isoMapRepository, iso22Repository, isoMapper)
+        val util = Iso16ToIso22Util(isoCategoryRepository, isoMapRepository, iso22Repository, isoMapService)
 
         val iso16Nat = IsoCategoryRegistration(
             isoCode = "12345678",
@@ -80,14 +80,14 @@ class Iso16ToIso22UtilTest {
             isoLevel = 4
         )
 
-        val mapped = IsoMap(
+        val mapped = IsoMapDTO(
             code16 = "12345678",
             code22 = "22000000",
             mapEnum = listOf(IsoMapEnum.CHANGED_CODE_SAME_HEADER),
             verified = false
         )
 
-        coEvery { isoMapper.mapIso16To22("12345678") } returns mapped
+        coEvery { isoMapService.mapIso16To22("12345678") } returns mapped
         coEvery { isoMapRepository.findByCode16AndCode22("12345678", "22000000") } returns null
         coEvery { isoMapRepository.save(any()) } returnsArgument 0
 

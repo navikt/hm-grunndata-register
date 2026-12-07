@@ -12,7 +12,7 @@ import no.nav.hm.grunndata.register.iso.v22.Iso22Repository
 import no.nav.hm.grunndata.register.iso.v22.IsoMap
 import no.nav.hm.grunndata.register.iso.v22.IsoMapEnum
 import no.nav.hm.grunndata.register.iso.v22.IsoMapRepository
-import no.nav.hm.grunndata.register.iso.v22.IsoMapper
+import no.nav.hm.grunndata.register.iso.v22.IsoMapService
 import no.nav.hm.grunndata.register.iso.v22.IsoType
 import no.nav.hm.grunndata.register.iso.v22.getLevelFromIsoCode
 import no.nav.hm.grunndata.register.iso.v22.isOebsCategory
@@ -23,24 +23,12 @@ import org.slf4j.LoggerFactory
 class Iso16ToIso22Util(private val isoCategoryRepository: IsoCategoryRegistrationRepository,
                        private val isoMapRepository: IsoMapRepository,
                        private val iso22Repository: Iso22Repository,
-                       private val isoMapper: IsoMapper
+                       private val isoMapService: IsoMapService,
 ) {
 
 
-    suspend fun rebuildIso16NatTo22Map() {
-        val iso16Nats = isoCategoryRepository.findAll().filter { it.isoLevel == 4 || isOebsCategory(it.isoCode) }.toList()
-        val allIso16Maps = isoMapRepository.findAll().filter { !it.code16.isNullOrEmpty() }.map { it.code16 }.toSet()
-        iso16Nats.forEach { iso16Nat ->
-            if (!allIso16Maps.contains(iso16Nat.isoCode)) {
-                LOG.info("Trying to find mapping for iso16: {}", iso16Nat.isoCode.sanitizeForLog())
-                createOrUpdateIso16To22Map(iso16Nat)
-            }
-        }
-
-    }
-
     suspend fun createOrUpdateIso16To22Map(iso16Nat: IsoCategoryRegistration): IsoMap? {
-        return isoMapper.mapIso16To22(iso16Nat.isoCode)?.let { isoMap ->
+        return isoMapService.mapIso16To22(iso16Nat.isoCode)?.let { isoMap ->
             LOG.info("Found mapping for iso16: {} to iso22: {}", iso16Nat.isoCode.sanitizeForLog(), isoMap.code22.sanitizeForLog())
             if (isoMap.mapEnum.contains(IsoMapEnum.SAME)) {
                 isoMapRepository.findByCode16AndCode22(iso16Nat.isoCode, iso16Nat.isoCode) ?: run {

@@ -6,16 +6,15 @@ import io.micronaut.http.annotation.Put
 import io.micronaut.security.annotation.Secured
 import io.micronaut.security.rules.SecurityRule
 import io.swagger.v3.oas.annotations.Hidden
-import no.nav.hm.grunndata.register.iso.v22.IsoMapper
+import no.nav.hm.grunndata.register.iso.v22.IsoMapService
 import no.nav.hm.grunndata.register.iso.v22.getLevelFromIsoCode
-import no.nav.hm.grunndata.register.iso.v22.isOebsCategory
 import no.nav.hm.grunndata.register.series.SeriesRegistrationRepository
 
 @Hidden
 @Secured(SecurityRule.IS_ANONYMOUS)
 @Controller("/internal/iso22-util/series/update")
 class SeriesIso22UpdateController(private val seriesRegistrationRepository: SeriesRegistrationRepository,
-                                  private val isoMapper: IsoMapper) {
+                                  private val isoMapService: IsoMapService) {
 
     @Put("/mapIso22")
     suspend fun mapIso22() {
@@ -24,19 +23,32 @@ class SeriesIso22UpdateController(private val seriesRegistrationRepository: Seri
 
     suspend fun mapIsoCode16ToIsoCode22() {
         val series = seriesRegistrationRepository.findAll()
+        var cMapped=0
+        var foundButNotVerified=0
+        var noMapping = 0
+        var notSameLevel = 0
+        var code16NotMapped : MutableSet<String> = mutableSetOf()
         series.collect { serie ->
-            isoMapper.mapIso16To22(serie.isoCategory)?.let { iso22 ->
-                if (iso22.verified && iso22.code22 != null &&
-                    (getLevelFromIsoCode(iso22.code22) == 4 || isOebsCategory(iso22.code22))) {
-                        seriesRegistrationRepository.update(serie.copy(isoCategory22 = iso22.code22))
+            isoMapService.mapIso16To22(serie.isoCategory)?.let { isoMap ->
+                if (isoMap.verified && isoMap.code22 != null &&
+                    (getLevelFromIsoCode(isoMap.code22) >= 3)) {
+                        cMapped++
+                        if (getLevelFromIsoCode(serie.isoCategory) != getLevelFromIsoCode(isoMap.code22)) {
+                            notSameLevel++
+                            LOG.warn("Mapping ${serie.isoCategory} -> ${isoMap.code22} is verified but levels do not match")
+                        }
+                        //seriesRegistrationRepository.update(serie.copy(isoCategory22 = iso22.code22))
                 }
                 else {
-                    LOG.warn("Found mapping for {} to iso22 {} but not verified, skipping update", serie.isoCategory.sanitizeForLog(), iso22.code22.sanitizeForLog())
+                    foundButNotVerified++
+                    LOG.warn("Found mapping for {} to iso22 {} but not verified, skipping update", serie.isoCategory.sanitizeForLog(), isoMap.code22.sanitizeForLog())
                 }
             } ?: run {
-                LOG.warn("Could not find mapping for {}", serie.isoCategory.sanitizeForLog())
+                noMapping++
+                code16NotMapped.add(serie.isoCategory)
             }
         }
+        LOG.info("Mapped $cMapped series, found but not verified $foundButNotVerified series, no mapping for $noMapping series, code16 not mapped: $code16NotMapped, not same level: $notSameLevel")
     }
 
     companion object {

@@ -22,7 +22,7 @@ class Iso22ServiceTest(
         runBlocking {
             iso22Repository.save(iso22("31310101", "Opprettet etter oppstart"))
 
-            iso22Service.retrieveAll().map { it.isoCode } shouldContain "31310101"
+            iso22Service.retrieveAllActive().map { it.isoCode } shouldContain "31310101"
             iso22Service.lookUpCode("31310101").shouldNotBeNull().isoTitle shouldBe "Opprettet etter oppstart"
         }
     }

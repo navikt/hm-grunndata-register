@@ -6,14 +6,15 @@ import io.micronaut.http.annotation.Put
 import io.micronaut.security.annotation.Secured
 import io.micronaut.security.rules.SecurityRule
 import io.swagger.v3.oas.annotations.Hidden
-import no.nav.hm.grunndata.register.iso.v22.IsoMapper
+import no.nav.hm.grunndata.register.iso.v22.IsoMapService
 import no.nav.hm.grunndata.register.techlabel.TechLabelRegistrationRepository
 
 @Hidden
 @Secured(SecurityRule.IS_ANONYMOUS)
 @Controller("/internal/iso22-util/techlabel/update")
-class TechLabelIso22UpdateController(val techLabelRepository: TechLabelRegistrationRepository,
-                                     val isoMapper: IsoMapper) {
+class TechLabelIso22UpdateController(private val techLabelRepository: TechLabelRegistrationRepository,
+                                     private val isoMapService: IsoMapService
+) {
 
     @Put("/mapIso22")
     suspend fun mapIso22() {
@@ -23,7 +24,7 @@ class TechLabelIso22UpdateController(val techLabelRepository: TechLabelRegistrat
     suspend fun mapIsoCode16ToIsoCode22() {
         val techLabels = techLabelRepository.findAll()
         techLabels.collect { techlabel ->
-            isoMapper.mapIso16To22(techlabel.isoCode)?.let { iso22 ->
+            isoMapService.mapIso16To22(techlabel.isoCode)?.let { iso22 ->
                 if (iso22.verified) {
                     techLabelRepository.update(techlabel.copy(isoCode22 = iso22.code22))
                 }
