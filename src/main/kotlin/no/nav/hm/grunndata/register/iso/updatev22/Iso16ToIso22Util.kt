@@ -12,7 +12,7 @@ import no.nav.hm.grunndata.register.iso.v22.Iso22Repository
 import no.nav.hm.grunndata.register.iso.v22.IsoMap
 import no.nav.hm.grunndata.register.iso.v22.IsoMapEnum
 import no.nav.hm.grunndata.register.iso.v22.IsoMapRepository
-import no.nav.hm.grunndata.register.iso.v22.IsoMapper
+import no.nav.hm.grunndata.register.iso.v22.IsoMapService
 import no.nav.hm.grunndata.register.iso.v22.IsoType
 import no.nav.hm.grunndata.register.iso.v22.getLevelFromIsoCode
 import no.nav.hm.grunndata.register.iso.v22.isOebsCategory
@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory
 class Iso16ToIso22Util(private val isoCategoryRepository: IsoCategoryRegistrationRepository,
                        private val isoMapRepository: IsoMapRepository,
                        private val iso22Repository: Iso22Repository,
-                       private val isoMapper: IsoMapper
+                       private val isoMapService: IsoMapService,
 ) {
 
 
@@ -40,7 +40,7 @@ class Iso16ToIso22Util(private val isoCategoryRepository: IsoCategoryRegistratio
     }
 
     suspend fun createOrUpdateIso16To22Map(iso16Nat: IsoCategoryRegistration): IsoMap? {
-        return isoMapper.mapIso16To22(iso16Nat.isoCode)?.let { isoMap ->
+        return isoMapService.mapIso16To22(iso16Nat.isoCode)?.let { isoMap ->
             LOG.info("Found mapping for iso16: {} to iso22: {}", iso16Nat.isoCode.sanitizeForLog(), isoMap.code22.sanitizeForLog())
             if (isoMap.mapEnum.contains(IsoMapEnum.SAME)) {
                 isoMapRepository.findByCode16AndCode22(iso16Nat.isoCode, iso16Nat.isoCode) ?: run {

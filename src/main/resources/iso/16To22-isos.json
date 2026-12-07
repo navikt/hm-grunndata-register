@@ -1,0 +1,265 @@
+[
+  {
+    "code16": "24130301",
+    "code22": "24130501",
+    "mapEnum": [
+      "CHANGED_EXPLANATION",
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "24130302",
+    "code22": "24130502",
+    "mapEnum": [
+      "CHANGED_EXPLANATION",
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "24130303",
+    "code22": "24130503",
+    "mapEnum": [
+      "CHANGED_EXPLANATION",
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "04360901",
+    "code22": "04281801",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22243001",
+    "code22": "22243301",
+    "mapEnum": [
+      "SAME_CODE_CHANGED_HEADER",
+      "CHANGED_EXPLANATION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22243002",
+    "code22": "22243302",
+    "mapEnum": [
+      "SAME_CODE_CHANGED_HEADER",
+      "CHANGED_EXPLANATION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "223612",
+    "code22": "221339",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "223618",
+    "code22": "221339",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22361801",
+    "code22": "22133901",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22361802",
+    "code22": "22133902",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22361201",
+    "code22": "22133901",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22183001",
+    "code22": "22062501",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "05150601",
+    "code22": "22150601",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "222790",
+    "code22": "222890",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "123990",
+    "code22": "224590",
+    "mapEnum": [
+      "CHANGED_EXPLANATION",
+      "NEW_CODE_NEW_HEADER_SPLIT"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "0536",
+    "code22": "0448",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "053690",
+    "code22": "044890",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "051590",
+    "code22": "042690",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "053390",
+    "code22": "044890",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "223090",
+    "code22": "221390",
+    "mapEnum": [
+      "NEW_CODE_NEW_HEADER_MERGED"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "222406",
+    "code22": "222407",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22240601",
+    "code22": "22240701",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "222415",
+    "code22": "222416",
+    "mapEnum": [
+      "DELETED_CLASS_OR_SUBCLASS_OR_SECTION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22391202",
+    "code22": "22391202",
+    "mapEnum": [
+      "SAME_CODE_CHANGED_HEADER",
+      "CHANGED_EXPLANATION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "22900001",
+    "code22": "22900001",
+    "mapEnum": [
+      "SAME"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "2236",
+    "code22": "2413",
+    "mapEnum": [
+      "CHANGED_CODE_CHANGED_HEADER", "CHANGED_EXPLANATION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "223690",
+    "code22": "241390",
+    "mapEnum": [
+      "CHANGED_CODE_CHANGED_HEADER", "CHANGED_EXPLANATION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "043690",
+    "code22": "042890",
+    "mapEnum": [
+      "CHANGED_CODE_CHANGED_HEADER", "CHANGED_EXPLANATION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "30300001",
+    "code22": "30300001",
+    "mapEnum": [
+      "CHANGED_EXPLANATION"
+    ],
+    "verified": false
+  },
+  {
+    "code16": "222430",
+    "code22": "222433",
+    "mapEnum": ["NEW_CODE_NEW_HEADER_MERGED", "CHANGED_EXPLANATION"],
+    "verified": false
+  },
+  {
+    "code16": "051290",
+    "code22": "042690",
+    "mapEnum": ["SAME_OR_CHANGED_CODE_SAME_HEADER_MERGED", "CHANGED_EXPLANATION"],
+    "verified": false
+  },
+  {
+    "code16": "222409",
+    "code22": "222409",
+    "mapEnum": ["DELETED_CLASS_OR_SUBCLASS_OR_SECTION"],
+    "verified": false
+  },
+  {
+    "code16": "22240901",
+    "code22": "22240901",
+    "mapEnum": ["DELETED_CLASS_OR_SUBCLASS_OR_SECTION"],
+    "verified": false
+  }
+]

@@ -23,8 +23,8 @@ data class Iso22 (
     @field:TypeDef(type = DataType.JSON)
     val searchWords: List<String> = emptyList(),
     val isoType: IsoType = IsoType.ISO,
-    val createdByUser: String,
-    val updatedByUser: String,
+    val createdByUser: String = "system",
+    val updatedByUser: String = "system",
     val createdBy: String = REGISTER,
     val updatedBy: String = REGISTER,
     val created: LocalDateTime = LocalDateTime.now(),

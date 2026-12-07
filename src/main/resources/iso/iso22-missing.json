@@ -1,0 +1,43 @@
+[
+  {
+    "isoCode": "2290",
+    "isoTitle": "Programvare til flere formål",
+    "isoText": "Programvare til flere formål og som ikke kan plasseres på andre klassifiseringskoder. Programvare for nærkommunikasjon, se 222112.",
+    "isoTranslations": {
+      "titleEn": "Internet-based systems",
+      "textEn": ""
+    },
+    "created": "2026-07-20T17:24:04.414437",
+    "updated": "2026-07-20T17:24:04.414437",
+    "searchWords": [],
+    "isoType": "NAT"
+  },
+  {
+    "isoCode": "229000",
+    "isoTitle": "Programvare til flere formål",
+    "isoText": "Programvare til flere formål og som IKKE kan plasseres på andre klassifiseringskoder. Se kodene 2212, 2215, 2221, 2224, 2230, 2233, 2236, 2239 og 2413 med underliggende koder.",
+    "isoTranslations": {
+      "titleEn": "",
+      "textEn": ""
+    },
+    "created": "2026-07-20T17:24:04.414414",
+    "updated": "2026-07-20T17:24:04.414415",
+    "searchWords": [],
+    "isoType": "NAT"
+  },
+  {
+    "isoCode": "22900001",
+    "isoTitle": "Programvare til flere formål",
+    "isoTitleShort": "Programvare",
+    "isoText": "Programvare for alternativ presentasjon av utdata fra datamaskiner",
+    "isoTextShort": "Programvare for alternativ presentasjon av utdata fra datamaskiner",
+    "isoTranslations": {
+      "titleEn": "",
+      "textEn": ""
+    },
+    "created": "2026-07-20T17:24:04.414456",
+    "updated": "2026-07-20T17:24:04.414456",
+    "searchWords": [],
+    "isoType": "NAT"
+  }
+]
