@@ -27,18 +27,6 @@ class Iso16ToIso22Util(private val isoCategoryRepository: IsoCategoryRegistratio
 ) {
 
 
-    suspend fun rebuildIso16NatTo22Map() {
-        val iso16Nats = isoCategoryRepository.findAll().filter { it.isoLevel == 4 || isOebsCategory(it.isoCode) }.toList()
-        val allIso16Maps = isoMapRepository.findAll().filter { !it.code16.isNullOrEmpty() }.map { it.code16 }.toSet()
-        iso16Nats.forEach { iso16Nat ->
-            if (!allIso16Maps.contains(iso16Nat.isoCode)) {
-                LOG.info("Trying to find mapping for iso16: {}", iso16Nat.isoCode.sanitizeForLog())
-                createOrUpdateIso16To22Map(iso16Nat)
-            }
-        }
-
-    }
-
     suspend fun createOrUpdateIso16To22Map(iso16Nat: IsoCategoryRegistration): IsoMap? {
         return isoMapService.mapIso16To22(iso16Nat.isoCode)?.let { isoMap ->
             LOG.info("Found mapping for iso16: {} to iso22: {}", iso16Nat.isoCode.sanitizeForLog(), isoMap.code22.sanitizeForLog())

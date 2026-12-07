@@ -117,11 +117,12 @@ class Iso16ToIso22UtilController(private val iso16ToIso22Util: Iso16ToIso22Util,
                 object : TypeReference<List<IsoMap>>() {},
             )
             mappings.forEach { mapping ->
-                val existing = isoMapRepository.findByCode16(mapping.code16!!)
+                val existing = isoMapRepository.findByCode16AndCode22(mapping.code16!!, mapping.code22!!)
                 if (existing != null) {
                     isoMapRepository.update(
                         existing.copy(
                             code22 = mapping.code22,
+                            mapEnum = mapping.mapEnum,
                             verified = mapping.verified,
                             level22 = mapping.level22,
                         )
