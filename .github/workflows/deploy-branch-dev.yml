@@ -46,7 +46,7 @@ jobs:
           tag: iso22-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Deploy to dev-gcp
-        uses: nais/deploy/actions/deploy@7ad7c2b833e1db74a80954e3ee6bb6ac060a8ae7 # v2
+        uses: nais/deploy/actions/deploy@92b98b553310e3c9b581006f6c5fa969efd3d3e0 # v2
         env:
           CLUSTER: dev-gcp
           RESOURCE: .nais/nais.yaml
