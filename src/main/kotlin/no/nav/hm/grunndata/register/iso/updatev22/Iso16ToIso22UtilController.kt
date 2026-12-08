@@ -10,12 +10,15 @@ import io.micronaut.security.rules.SecurityRule
 import io.swagger.v3.oas.annotations.Hidden
 import kotlinx.coroutines.flow.toList
 import no.nav.hm.grunndata.register.error.BadRequestException
+import no.nav.hm.grunndata.register.iso.IsoCategoryRegistrationRepository
 import no.nav.hm.grunndata.register.iso.v22.Iso22
 import no.nav.hm.grunndata.register.iso.v22.Iso22Repository
 import no.nav.hm.grunndata.register.iso.v22.IsoMap
+import no.nav.hm.grunndata.register.iso.v22.IsoMapEnum
 import no.nav.hm.grunndata.register.iso.v22.IsoMapRepository
 import no.nav.hm.grunndata.register.iso.v22.IsoType
 import no.nav.hm.grunndata.register.iso.v22.getLevelFromIsoCode
+import no.nav.hm.grunndata.register.iso.v22.isOebsCategory
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import tools.jackson.core.type.TypeReference
@@ -24,10 +27,13 @@ import tools.jackson.databind.ObjectMapper
 @Hidden
 @Secured(SecurityRule.IS_ANONYMOUS)
 @Controller(Iso16ToIso22UtilController.INTERNAL_ISO22_UTIL)
-class Iso16ToIso22UtilController(private val iso16ToIso22Util: Iso16ToIso22Util,
-                                 private val objectMapper: ObjectMapper,
-                                     private val iso22Repository: Iso22Repository,
-                                     private val isoMapRepository: IsoMapRepository
+class Iso16ToIso22UtilController(
+    private val iso16ToIso22Util: Iso16ToIso22Util,
+    private val objectMapper: ObjectMapper,
+    private val iso22Repository: Iso22Repository,
+    private val isoMapRepository: IsoMapRepository,
+    private val isoCategoryRepository: IsoCategoryRegistrationRepository
+    ,
 ) {
 
     @Post("/upload")
@@ -52,23 +58,51 @@ class Iso16ToIso22UtilController(private val iso16ToIso22Util: Iso16ToIso22Util,
     }
 
     @Put("/update-unverified")
-    suspend fun verifyAllMappings() {
+    suspend fun updateUnverified() {
         val (verified, unverified) = isoMapRepository.findAll().toList().partition { it.verified }
-        LOG.info("Found ${verified.count()} verified mappings and ${unverified.count()} unverified mappings")
+        LOG.info("Found ${verified.size} verified mappings and ${unverified.size} unverified mappings")
+
         unverified.forEach { mapping ->
-            if (mapping.code22.isNullOrBlank()) {
-                LOG.info("Mapping ${mapping.code16} -> ${mapping.code22} is verified because code22 is null or blank")
-                //isoMapRepository.update(mapping.copy(verified = true))
+            val code16 = mapping.code16
+            val code22 = mapping.code22
+
+            if (code16.isNullOrBlank() || code22.isNullOrBlank()) {
+                LOG.warn("Mapping ${code16} -> ${code22} has null or blank code16 or code22, just make it verified")
+                isoMapRepository.update(mapping.copy(verified = true))
+                return@forEach
             }
-            else {
-                val iso22 = iso22Repository.findByIsoCode(mapping.code22)
-                if (iso22 != null && getLevelFromIsoCode(mapping.code16!!) == getLevelFromIsoCode(mapping.code22)) {
-                    LOG.info("Mapping ${mapping.code16} -> ${mapping.code22} verified");
-                    isoMapRepository.update(mapping.copy(verified = true))
+
+            val iso22 = iso22Repository.findByIsoCode(code22)
+            if (iso22 != null && getLevelFromIsoCode(code16) == getLevelFromIsoCode(code22)) {
+                isoMapRepository.update(mapping.copy(verified = true))
+                LOG.info("Mapping ${code16} -> ${code22} verified")
+            } else if (
+                iso22 == null &&
+                isOebsCategory(code16) &&
+                code22.length >= 4 &&
+                code16.startsWith(code22.take(4)) &&
+                mapping.mapEnum.contains(IsoMapEnum.SAME)
+            ) {
+                val iso16 = isoCategoryRepository.findById(code16)
+                if (iso16 == null) {
+                    LOG.warn("Mapping ${code16} -> ${code22} remains unverified because iso16 does not exist")
+                    return@forEach
                 }
-                else {
-                    LOG.warn("Mapping ${mapping.code16} -> ${mapping.code22} is unverified because code22 does not exist or levels do not match")
-                }
+
+                iso22Repository.save(
+                    Iso22(
+                        isoCode = code22,
+                        isoTitle = iso16.isoTitle,
+                        isoText = iso16.isoText,
+                        isoTranslations = iso16.isoTranslations,
+                        searchWords = iso16.searchWords,
+                        isoType = IsoType.OEBS,
+                    )
+                )
+                isoMapRepository.update(mapping.copy(verified = true))
+                LOG.info("Created iso22 ${code22} based on iso16 ${code16} and verified mapping")
+            } else {
+                LOG.warn("Mapping ${code16} -> ${code22} remains unverified because code22 does not exist or levels do not match")
             }
         }
     }
