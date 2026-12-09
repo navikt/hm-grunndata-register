@@ -38,7 +38,7 @@ class Iso22Service(
                 upsert(it)
             }
 
-    suspend fun retrieveAllActive(): List<IsoCategory22DTO> = iso22Repository.findAll().map { it.toRapidDTO() }.toList()
+    suspend fun retrieveAll(): List<IsoCategory22DTO> = iso22Repository.findAll().map { it.toRapidDTO() }.toList()
 
     fun upsert(category: IsoCategory22DTO) {
         synchronized(this) {
@@ -47,7 +47,7 @@ class Iso22Service(
     }
 
     suspend fun refresh() {
-        val fresh = retrieveAllActive().associateBy { it.isoCode }
+        val fresh = retrieveAll().associateBy { it.isoCode }
         synchronized(this) {
             iso22Categories = fresh
         }
