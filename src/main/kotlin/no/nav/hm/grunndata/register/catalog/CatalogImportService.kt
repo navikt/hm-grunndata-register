@@ -265,6 +265,7 @@ open class CatalogImportService(
                 title = catalogImport.title,
                 identifier = seriesId.toString(),
                 isoCategory = catalogImport.iso,
+                isoCategory22 = catalogImport.iso22,
                 status = SeriesStatus.ACTIVE,
                 seriesData = SeriesDataDTO(),
                 text = catalogImport.title.trim(),

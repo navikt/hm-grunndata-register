@@ -39,6 +39,7 @@ interface CatalogImportRepository:  CoroutineCrudRepository<CatalogImport, UUID>
 data class CatalogProductSeriesInfo(
     val hmsArtNr: String,
     val iso: String,
+    val iso22: String?=null,
     val orderRef: String,
     val title: String,
     val supplierRef: String,

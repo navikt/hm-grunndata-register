@@ -44,6 +44,7 @@ class CatalogImportRepositoryTest(
                 orderRef = "1234",
                 hmsArtNr = "432100",
                 iso = "iso",
+                iso22 = "iso22",
                 title = "title",
                 supplierRef = "supplierRef1",
                 reference = "20-1424",
@@ -68,6 +69,7 @@ class CatalogImportRepositoryTest(
                 orderRef = "1234",
                 hmsArtNr = "432101",
                 iso = "iso",
+                iso22 = "iso22",
                 title = "title",
                 supplierRef = "supplierRef2",
                 reference = "20-1424",
@@ -91,6 +93,7 @@ class CatalogImportRepositoryTest(
                 orderRef = "1234",
                 hmsArtNr = "432101",
                 iso = "iso",
+                iso22 = "iso22",
                 title = "title",
                 supplierRef = "supplierRef2",
                 reference = "20-1424",
@@ -120,6 +123,7 @@ class CatalogImportRepositoryTest(
             val catalogSeriesInfo = catalogImportRepository.findCatalogProductSeriesInfoByOrderRef("1234")
             catalogSeriesInfo.size shouldBe 2
             catalogSeriesInfo[0].seriesId shouldBe seriesId
+            catalogSeriesInfo[0].iso22 shouldBe "iso22"
             catalogSeriesInfo[0].seriesTitle shouldBe "Dette er en serie"
             catalogSeriesInfo[0].mainProduct shouldBe false
             catalogSeriesInfo[0].sparePart shouldBe true

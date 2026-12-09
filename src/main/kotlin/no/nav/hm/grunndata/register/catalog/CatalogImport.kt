@@ -16,6 +16,7 @@ data class CatalogImport(
     val orderRef: String, // oebs unique order reference for agreement
     val hmsArtNr: String,
     val iso: String, // oebs iso category
+    val iso22: String?=null, // oebs iso category 22,
     val title: String, // oebs article description,
     val supplierId: UUID,
     val supplierRef: String,
@@ -44,6 +45,7 @@ data class CatalogImport(
                 orderRef == other.orderRef &&
                 hmsArtNr == other.hmsArtNr &&
                 iso == other.iso &&
+                iso22 == other.iso22 &&
                 title == other.title &&
                 supplierRef == other.supplierRef &&
                 reference == other.reference &&
