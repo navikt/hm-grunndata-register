@@ -992,6 +992,17 @@ open class SeriesRegistrationService(
         }
     }
 
+    @Transactional
+    open suspend fun markSeriesForDeletion() {
+        val seriesToDelete = seriesRegistrationRepository.findSeriesThatDoesNotHaveProducts().filter { it.status != SeriesStatus.DELETED }
+        seriesToDelete.forEach {
+            if (it.updated.isBefore(LocalDateTime.now().minusDays(30))) {
+                LOG.debug("Deleting series ${it.id} that does not have products and is older than 30 days")
+                seriesRegistrationRepository.update(it.copy(status = SeriesStatus.DELETED))
+            }
+        }
+    }
+
 }
 
 data class MediaSort(val uri: String, val priority: Int)
