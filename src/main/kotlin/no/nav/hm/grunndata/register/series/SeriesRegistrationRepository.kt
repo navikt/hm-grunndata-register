@@ -159,6 +159,11 @@ interface SeriesRegistrationRepository :
                 "WHERE pa.status = 'ACTIVE'",
     )
     suspend fun findSeriesIdsOnAgreement(): List<UUID>
+
+    suspend fun findByStatus(
+        status: SeriesStatus,
+    ): List<SeriesRegistration>
+
 }
 
 @Introspected

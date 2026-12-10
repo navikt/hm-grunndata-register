@@ -22,7 +22,8 @@ data class Archive(
 
 enum class ArchiveType {
     PRODUCT,
-    PRODUCTAGREEMENT
+    PRODUCTAGREEMENT,
+    SERIES
 }
 
 enum class ArchiveStatus {
