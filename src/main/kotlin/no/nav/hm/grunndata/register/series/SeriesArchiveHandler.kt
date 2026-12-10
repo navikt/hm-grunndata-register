@@ -8,6 +8,7 @@ import no.nav.hm.grunndata.register.archive.ArchiveHandler
 import no.nav.hm.grunndata.register.archive.ArchiveType
 import org.slf4j.LoggerFactory
 import tools.jackson.databind.ObjectMapper
+import java.time.LocalDateTime
 
 @Context
 @Order(3)
@@ -48,7 +49,7 @@ class SeriesArchiveHandler(
             )
         } else {
             seriesRegistrationRepository.save(
-                series.copy(status = SeriesStatus.INACTIVE),
+                series.copy(status = SeriesStatus.INACTIVE, updated = LocalDateTime.now()),
             )
         }
     }

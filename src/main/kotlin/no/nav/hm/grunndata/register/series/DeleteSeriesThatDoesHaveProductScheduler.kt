@@ -16,6 +16,7 @@ open class DeleteSeriesThatDoesHaveProductScheduler(private val seriesRegistrati
     @Scheduled(cron = "0 05 0 * * *")
     @Transactional
     open fun deleteSeriesThatDoesHaveProduct() = runBlocking {
+        LOG.info("Running DeleteSeriesThatDoesHaveProductScheduler")
         seriesRegistrationService.markSeriesForDeletion()
     }
 
