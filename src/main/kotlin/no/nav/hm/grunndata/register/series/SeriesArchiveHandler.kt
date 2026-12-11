@@ -21,7 +21,7 @@ class SeriesArchiveHandler(
 
     override suspend fun archive(): List<Archive> {
         val toBeDeleted = seriesRegistrationRepository.findByStatus(SeriesStatus.DELETED)
-        LOG.debug("{} series to be archived with status DELETED", toBeDeleted.size)
+        LOG.info("{} series to be archived with status DELETED", toBeDeleted.size)
 
         return toBeDeleted.map { series ->
             val archive = Archive(

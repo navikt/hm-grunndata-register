@@ -997,7 +997,7 @@ open class SeriesRegistrationService(
         val seriesToDelete = seriesRegistrationRepository.findSeriesThatDoesNotHaveProducts().filter { it.status != SeriesStatus.DELETED }
         seriesToDelete.forEach {
             if (it.updated.isBefore(LocalDateTime.now().minusDays(30))) {
-                LOG.debug("Deleting series {} that does not have products and is older than 30 days", it.id)
+                LOG.debug("Mark series {} for deletion, does not have products and is older than 30 days", it.id)
                 saveAndCreateEventIfNotDraftAndApproved(it.copy(status = SeriesStatus.DELETED), isUpdate = true)
             }
         }
