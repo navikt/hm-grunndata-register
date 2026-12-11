@@ -30,14 +30,16 @@ class SeriesIso22UpdateController(private val seriesRegistrationRepository: Seri
         var code16NotMapped : MutableSet<String> = mutableSetOf()
         series.collect { serie ->
             isoMapService.mapIso16To22(serie.isoCategory)?.let { isoMap ->
-                if (isoMap.verified && isoMap.code22 != null &&
-                    (getLevelFromIsoCode(isoMap.code22) >= 3)) {
+                if (isoMap.verified && isoMap.code22 != null && (getLevelFromIsoCode(isoMap.code22) >= 3)) {
                         cMapped++
-                        if (getLevelFromIsoCode(serie.isoCategory) != getLevelFromIsoCode(isoMap.code22)) {
-                            notSameLevel++
-                            LOG.warn("Mapping ${serie.isoCategory} -> ${isoMap.code22} is verified but levels do not match")
+                        if (getLevelFromIsoCode(serie.isoCategory) == getLevelFromIsoCode(isoMap.code22)) {
+                            seriesRegistrationRepository.update(serie.copy(isoCategory22 = isoMap.code22))
+
                         }
-                        //seriesRegistrationRepository.update(serie.copy(isoCategory22 = iso22.code22))
+                        else {
+                            notSameLevel++
+                            LOG.warn("Found mapping for {} to iso22 {} but not same level, skipping update", serie.isoCategory.sanitizeForLog(), isoMap.code22.sanitizeForLog())
+                        }
                 }
                 else {
                     foundButNotVerified++
