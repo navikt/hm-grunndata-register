@@ -3,6 +3,7 @@ package no.nav.hm.grunndata.register.iso.v22
 import io.micronaut.http.HttpResponse
 import io.micronaut.http.MediaType
 import io.micronaut.http.annotation.CookieValue
+import io.micronaut.http.annotation.Delete
 import io.micronaut.http.annotation.Get
 import io.micronaut.http.annotation.Post
 import io.micronaut.http.annotation.Put
@@ -21,4 +22,10 @@ interface IsoMapAdminApiClient {
 
     @Put(uri = "/{id}", consumes = [MediaType.APPLICATION_JSON])
     fun updateIsoMap(@CookieValue("JWT") jwt: String, id: UUID, isoMap: IsoMapDTO): HttpResponse<IsoMapDTO>
+
+    @Delete("/{id}")
+    fun deleteIsoMap(@CookieValue("JWT") jwt: String, id: UUID): HttpResponse<Unit>
+
+    @Delete("/{id}")
+    fun deleteIsoMapWithoutCookie(id: UUID): HttpResponse<Unit>
 }

@@ -2,6 +2,7 @@ package no.nav.hm.grunndata.register.iso.v22
 
 import io.micronaut.http.HttpResponse
 import io.micronaut.http.annotation.Controller
+import io.micronaut.http.annotation.Delete
 import io.micronaut.http.annotation.Get
 import io.micronaut.http.annotation.Post
 import io.micronaut.http.annotation.Put
@@ -9,6 +10,7 @@ import io.micronaut.security.annotation.Secured
 import io.swagger.v3.oas.annotations.tags.Tag
 import kotlinx.coroutines.flow.toList
 import no.nav.hm.grunndata.register.error.BadRequestException
+import no.nav.hm.grunndata.register.error.ErrorType
 import no.nav.hm.grunndata.register.security.Roles
 import java.util.UUID
 
@@ -40,6 +42,15 @@ class IsoMapAdminController(private val isoMapRepository: IsoMapRepository) {
         }
         HttpResponse.ok(isoMapRepository.update(isoMap.copy(id = inDb.id, created=inDb.created, ).toEntity()).toDTO())
         } ?: HttpResponse.notFound()
+
+    @Delete("/{id}")
+    suspend fun deleteIsoMap(id: UUID): HttpResponse<Unit> {
+        if (isoMapRepository.deleteUnverifiedById(id) == 1) return HttpResponse.noContent()
+        if (isoMapRepository.existsById(id)) {
+            throw BadRequestException("IsoMap $id is verified and cannot be deleted", ErrorType.CONFLICT)
+        }
+        throw BadRequestException("IsoMap $id not found", ErrorType.NOT_FOUND)
+    }
 
     @Get("/verified-percentage")
     suspend fun getVerifiedPercentage(): Int {
