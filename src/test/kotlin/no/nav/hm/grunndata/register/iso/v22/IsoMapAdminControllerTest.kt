@@ -3,6 +3,9 @@ package no.nav.hm.grunndata.register.iso.v22
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.micronaut.http.HttpStatus
+import io.micronaut.http.client.exceptions.HttpClientResponseException
+import org.junit.jupiter.api.assertThrows
+import java.util.UUID
 import io.micronaut.security.authentication.UsernamePasswordCredentials
 import io.micronaut.test.annotation.MockBean
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest
@@ -22,6 +25,7 @@ class IsoMapAdminControllerTest(
     private val userRepository: UserRepository,
     private val loginClient: LoginClient,
     private val isoMapService: IsoMapService,
+    private val isoMapRepository: IsoMapRepository,
 ) {
 
     private val email = "isomap-admin@test.test"
@@ -33,14 +37,53 @@ class IsoMapAdminControllerTest(
     @BeforeEach
     fun createAdminUser() {
         runBlocking {
-            userRepository.createUser(
-                User(
-                    email = email,
-                    token = password,
-                    name = "IsoMap Admin",
-                    roles = listOf(Roles.ROLE_ADMIN)
+            if (userRepository.findByEmailIgnoreCase(email) == null) {
+                userRepository.createUser(
+                    User(
+                        email = email,
+                        token = password,
+                        name = "IsoMap Admin",
+                        roles = listOf(Roles.ROLE_ADMIN)
+                    )
                 )
-            )
+            }
+            if (userRepository.findByEmailIgnoreCase(userEmail) == null) {
+                userRepository.createUser(
+                    User(email = userEmail, token = password, name = "IsoMap Supplier", roles = listOf(Roles.ROLE_SUPPLIER))
+                )
+            }
+        }
+    }
+
+    private val userEmail = "isomap-supplier@test.test"
+
+    private fun jwt(user: String) = loginClient.login(UsernamePasswordCredentials(user, password)).getCookie("JWT").get().value
+
+    @Test
+    fun deleteOnlyUnverifiedMapping() {
+        val jwt = jwt(email)
+        val unverified = client.createIsoMap(jwt, IsoMapDTO(code16 = "990101", code22 = "990101", mapEnum = listOf(IsoMapEnum.SAME), verified = false)).body.get()
+        val other = client.createIsoMap(jwt, IsoMapDTO(code16 = "990102", code22 = "990102", mapEnum = listOf(IsoMapEnum.SAME), verified = false)).body.get()
+        val verified = client.createIsoMap(jwt, IsoMapDTO(code16 = "990103", code22 = "990103", mapEnum = listOf(IsoMapEnum.SAME), verified = true)).body.get()
+
+        try {
+            assertThrows<HttpClientResponseException> { client.deleteIsoMapWithoutCookie(unverified.id) }.status shouldBe HttpStatus.UNAUTHORIZED
+            assertThrows<HttpClientResponseException> { client.deleteIsoMap("invalid", unverified.id) }.status shouldBe HttpStatus.UNAUTHORIZED
+            assertThrows<HttpClientResponseException> { client.deleteIsoMap(jwt(userEmail), unverified.id) }.status shouldBe HttpStatus.FORBIDDEN
+            runBlocking { isoMapRepository.existsById(unverified.id) } shouldBe true
+
+            client.deleteIsoMap(jwt, unverified.id).status shouldBe HttpStatus.NO_CONTENT
+            runBlocking {
+                isoMapRepository.existsById(unverified.id) shouldBe false
+                isoMapRepository.existsById(other.id) shouldBe true
+            }
+
+            assertThrows<HttpClientResponseException> { client.deleteIsoMap(jwt, verified.id) }.status shouldBe HttpStatus.CONFLICT
+            runBlocking { isoMapRepository.findById(verified.id)!!.verified } shouldBe true
+
+            client.deleteIsoMap(jwt, UUID.randomUUID()).status shouldBe HttpStatus.NOT_FOUND
+        } finally {
+            runBlocking { listOf(unverified.id, other.id, verified.id).forEach { isoMapRepository.deleteById(it) } }
         }
     }
 
