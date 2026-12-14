@@ -81,7 +81,7 @@ class IsoMapAdminControllerTest(
             assertThrows<HttpClientResponseException> { client.deleteIsoMap(jwt, verified.id) }.status shouldBe HttpStatus.CONFLICT
             runBlocking { isoMapRepository.findById(verified.id)!!.verified } shouldBe true
 
-            assertThrows<HttpClientResponseException> { client.deleteIsoMap(jwt, UUID.randomUUID()) }.status shouldBe HttpStatus.NOT_FOUND
+            client.deleteIsoMap(jwt, UUID.randomUUID()).status shouldBe HttpStatus.NOT_FOUND
         } finally {
             runBlocking { listOf(unverified.id, other.id, verified.id).forEach { isoMapRepository.deleteById(it) } }
         }
