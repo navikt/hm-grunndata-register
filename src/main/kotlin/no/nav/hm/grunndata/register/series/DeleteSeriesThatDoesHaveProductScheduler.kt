@@ -13,7 +13,7 @@ import no.nav.hm.micronaut.leaderelection.LeaderOnly
 open class DeleteSeriesThatDoesHaveProductScheduler(private val seriesRegistrationService: SeriesRegistrationService) {
 
     @LeaderOnly
-    @Scheduled(cron = "0 */5 * * * *")
+    @Scheduled(cron = "0 50 * * * *")
     @Transactional
     open fun deleteSeriesThatDoesNotHaveProduct() = runBlocking {
         LOG.info("Running DeleteSeriesThatDoesHaveProductScheduler")
