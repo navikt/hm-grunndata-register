@@ -6,8 +6,11 @@ import io.micronaut.http.annotation.Put
 import io.micronaut.security.annotation.Secured
 import io.micronaut.security.rules.SecurityRule
 import io.swagger.v3.oas.annotations.Hidden
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.toList
 import no.nav.hm.grunndata.register.iso.v22.IsoMapService
 import no.nav.hm.grunndata.register.iso.v22.getLevelFromIsoCode
+import no.nav.hm.grunndata.register.series.SeriesRegistration
 import no.nav.hm.grunndata.register.series.SeriesRegistrationRepository
 
 @Hidden
@@ -16,19 +19,26 @@ import no.nav.hm.grunndata.register.series.SeriesRegistrationRepository
 class SeriesIso22UpdateController(private val seriesRegistrationRepository: SeriesRegistrationRepository,
                                   private val isoMapService: IsoMapService) {
 
-    @Put("/mapIso22")
+    @Put("/mapIso22full")
     suspend fun mapIso22() {
-        mapIsoCode16ToIsoCode22()
+        val series = seriesRegistrationRepository.findAll()
+        mapIsoCode16ToIsoCode22(series.toList())
     }
 
-    suspend fun mapIsoCode16ToIsoCode22() {
-        val series = seriesRegistrationRepository.findAll()
+    @Put("/mapIso22")
+    suspend fun mapIso22Blank() {
+        val series = seriesRegistrationRepository.findAll().filter { it.isoCategory22.isNullOrBlank() }.toList()
+        LOG.info("Found ${series.size} series with blank isoCategory22 to map")
+        mapIsoCode16ToIsoCode22(series)
+    }
+
+    suspend fun mapIsoCode16ToIsoCode22(series: List<SeriesRegistration>) {
         var cMapped=0
         var foundButNotVerified=0
         var noMapping = 0
         var notSameLevel = 0
         var code16NotMapped : MutableSet<String> = mutableSetOf()
-        series.collect { serie ->
+        series.forEach { serie ->
             isoMapService.mapIso16To22(serie.isoCategory)?.let { isoMap ->
                 if (isoMap.verified && isoMap.code22 != null && (getLevelFromIsoCode(isoMap.code22) >= 3)) {
                         cMapped++
