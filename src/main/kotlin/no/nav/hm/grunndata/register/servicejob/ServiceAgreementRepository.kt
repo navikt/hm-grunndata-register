@@ -26,4 +26,6 @@ interface ServiceAgreementRepository : CoroutineCrudRepository<ServiceAgreement,
     suspend fun findByServiceIdAndAgreementId(serviceId: UUID, agreementId: UUID): ServiceAgreement?
 
     suspend fun deleteByServiceId(serviceId: UUID)
+
+    suspend fun findBySupplierId(supplierId: UUID): List<ServiceAgreement>
 }

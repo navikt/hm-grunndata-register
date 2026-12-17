@@ -10,5 +10,6 @@ import java.util.UUID
 interface ServiceJobRepository : CoroutineCrudRepository<ServiceJob, UUID>,
     CoroutineJpaSpecificationExecutor<ServiceJob> {
 
-        suspend fun findBySupplierIdAndHmsArtNr(supplierId: UUID, hmsArtNr: String): ServiceJob?
-    }
+    suspend fun findBySupplierIdAndHmsArtNr(supplierId: UUID, hmsArtNr: String): ServiceJob?
+    suspend fun findBySupplierId(supplierId: UUID): List<ServiceJob>
+}

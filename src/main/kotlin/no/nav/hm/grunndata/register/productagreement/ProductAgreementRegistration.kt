@@ -27,7 +27,9 @@ data class ProductAgreementRegistration(
     val accessory: Boolean = false,
     @Deprecated("we dont need this anymore, only product should be used")
     val mainProduct: Boolean = true,
+    @Deprecated("Use productId to join with product table to get supplierId")
     val supplierId: UUID,
+    @Deprecated("Use productId to join with product table to get supplierRef")
     val supplierRef: String,
     @Deprecated("Use productId to join with product table to get hmsArtNr")
     @field:Column(name = "hms_artnr")

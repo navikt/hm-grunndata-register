@@ -17,6 +17,10 @@ interface ProductAgreementRegistrationRepository :
 
     suspend fun findByAgreementId(agreementId: UUID): List<ProductAgreementRegistration>
 
+    suspend fun findBySupplierId(
+        supplierId: UUID,
+    ): List<ProductAgreementRegistration>
+
     suspend fun findByAgreementIdAndStatusAndPublishedBeforeAndExpiredAfter(
         agreementId: UUID,
         status: ProductAgreementStatus,

@@ -84,3 +84,4 @@ data class ServiceJobDTO(
     )
 }
 
+fun ServiceJob.canCreateEvent(): Boolean = draftStatus == DraftStatus.DONE
