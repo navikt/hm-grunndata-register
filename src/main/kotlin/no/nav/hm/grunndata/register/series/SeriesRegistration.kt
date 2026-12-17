@@ -31,6 +31,7 @@ data class SeriesRegistration(
     @field:Id
     val id: UUID,
     val supplierId: UUID,
+    @Deprecated("no longer used")
     val identifier: String = id.toString(),
     val title: String,
     val text: String,
@@ -86,6 +87,7 @@ data class SeriesAttributesDTO(
 data class SeriesRegistrationDTO(
     override val id: UUID,
     val supplierId: UUID,
+    @Deprecated("no longer used")
     val identifier: String,
     val title: String,
     val text: String,
