@@ -97,6 +97,7 @@ data class ProductRegistrationDTO(
     val seriesId: String,
     @Deprecated("Use series isoCategory instead")
     val isoCategory: String="0",
+    @Deprecated("Use series isoCategory22 instead")
     val isoCategory22: String? = null,
     @Deprecated("Use series title instead")
     val title: String="Use series title",
