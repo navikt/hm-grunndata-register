@@ -15,6 +15,8 @@ import java.time.LocalDateTime
 import no.nav.hm.grunndata.register.agreement.AgreementRegistrationService
 import no.nav.hm.grunndata.register.catalog.ProductAgreementImportExcelService.Companion.EXCEL
 import no.nav.hm.grunndata.register.error.BadRequestException
+import no.nav.hm.grunndata.register.iso.v22.IsoMapService
+import no.nav.hm.grunndata.register.iso.v22.isOebsCategory
 import no.nav.hm.grunndata.register.product.ProductData
 import no.nav.hm.grunndata.register.product.ProductRegistration
 import no.nav.hm.grunndata.register.product.ProductRegistrationRepository
@@ -34,7 +36,8 @@ open class CatalogImportService(
     private val agreementRegistrationService: AgreementRegistrationService,
     private val productRegistrationRepository: ProductRegistrationRepository,
     private val seriesRegistrationRepository: SeriesRegistrationRepository,
-    private val serviceJobRepository: ServiceJobRepository
+    private val serviceJobRepository: ServiceJobRepository,
+    private val isoMapService: IsoMapService
 ) {
     @Transactional
     open suspend fun checkForExistingAndMapCatalogImportResult(
@@ -256,6 +259,10 @@ open class CatalogImportService(
         authentication: ClientAuthentication
     ): ProductRegistration {
         val seriesId = UUID.randomUUID()
+        val iso22 = catalogImport.iso22?: isoMapService.mapIso16To22(catalogImport.iso)
+        if (iso22 == null) {
+            LOG.warn("Could not find mapping for isoCategory {} to isoCategory22", catalogImport.iso)
+        }
         val series = seriesRegistrationRepository.save(
             SeriesRegistration(
                 id = seriesId,
