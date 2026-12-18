@@ -25,7 +25,7 @@ import java.util.*
 
 @Hidden
 @Secured(SecurityRule.IS_ANONYMOUS)
-@Controller("/internal/migration/supplier")
+@Controller("/internal/supplier")
 open class TransferSupplierController(private val supplierRepository: SupplierRepository,
                              private val seriesRegistrationRepository: SeriesRegistrationRepository,
                              private val productRegistrationRepository: ProductRegistrationRepository,
@@ -111,11 +111,14 @@ open class TransferSupplierController(private val supplierRepository: SupplierRe
 
         return SupplierTransferResult(
             dryRun = dryRun,
-            series = updatedSeries.size,
-            products = updatedProducts.size,
-            serviceJobs = updatedServiceJobs.size,
-            productAgreements = updatedProductAgreements.size,
-            serviceAgreements = updatedServiceAgreements.size,
+            series = series.size,
+            products = products.size,
+            serviceJobs = serviceJobs.size,
+            productAgreements = productAgreements.size,
+            serviceAgreements = serviceAgreements.size,
+            productList = updatedProducts.map { it.id },
+            seriesList = updatedSeries.map { it.id },
+            serviceJobList = updatedServiceJobs.map { it.id }
         )
     }
 
@@ -131,4 +134,7 @@ data class SupplierTransferResult(
     val serviceJobs: Int,
     val productAgreements: Int,
     val serviceAgreements: Int,
+    val productList: List<UUID> = emptyList(),
+    val seriesList: List<UUID> = emptyList(),
+    val serviceJobList: List<UUID> = emptyList()
 )
