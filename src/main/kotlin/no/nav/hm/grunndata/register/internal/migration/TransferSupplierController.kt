@@ -40,9 +40,9 @@ open class TransferSupplierController(private val supplierRepository: SupplierRe
 
     @Put("/transfer")
     suspend fun transfer(@QueryValue sourceSupplierId: UUID, @QueryValue targetSupplierId: UUID, @QueryValue dryRun: Boolean): SupplierTransferResult {
-        supplierRepository.findById(sourceSupplierId) ?: throw IllegalArgumentException("Source supplier $sourceSupplierId does not exist")
-        supplierRepository.findById(targetSupplierId) ?: throw IllegalArgumentException("Target $targetSupplierId does not exist")
-        LOG.info("Transferring records from supplier {} to supplier {}", sourceSupplierId, targetSupplierId)
+        val source = supplierRepository.findById(sourceSupplierId) ?: throw IllegalArgumentException("Source supplier $sourceSupplierId does not exist")
+        val target = supplierRepository.findById(targetSupplierId) ?: throw IllegalArgumentException("Target $targetSupplierId does not exist")
+        LOG.info("Transferring records from supplier {} to supplier {} with dryRun {}", source.name, target.name, dryRun)
         return transferSupplierRecords(sourceSupplierId, targetSupplierId, dryRun)
     }
 
