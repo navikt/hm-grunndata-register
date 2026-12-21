@@ -18,6 +18,7 @@ import no.nav.hm.grunndata.register.series.SeriesRegistrationRepository
 import no.nav.hm.grunndata.register.series.canCreateEvent
 import no.nav.hm.grunndata.register.series.toDTO
 import no.nav.hm.grunndata.register.servicejob.*
+import no.nav.hm.grunndata.register.supplier.SupplierRegistration
 import no.nav.hm.grunndata.register.supplier.SupplierRepository
 import org.slf4j.LoggerFactory
 import java.time.LocalDateTime
@@ -43,19 +44,18 @@ open class TransferSupplierController(private val supplierRepository: SupplierRe
         val source = supplierRepository.findById(sourceSupplierId) ?: throw IllegalArgumentException("Source supplier $sourceSupplierId does not exist")
         val target = supplierRepository.findById(targetSupplierId) ?: throw IllegalArgumentException("Target $targetSupplierId does not exist")
         LOG.info("Transferring records from supplier {} to supplier {} with dryRun {}", source.name, target.name, dryRun)
-        return transferSupplierRecords(sourceSupplierId, targetSupplierId, dryRun)
+        return transferSupplierRecords(source, target, dryRun)
     }
 
     @Transactional
     open suspend fun transferSupplierRecords(
-        sourceSupplierId: UUID,
-        targetSupplierId: UUID,
+        source: SupplierRegistration,
+        target: SupplierRegistration,
         dryRun: Boolean
     ): SupplierTransferResult {
-        require(sourceSupplierId != targetSupplierId) {
-            "Source and target suppliers must be different"
-        }
         val now = LocalDateTime.now()
+        val sourceSupplierId = source.id
+        val targetSupplierId = target.id
         val series = seriesRegistrationRepository.findBySupplierId(sourceSupplierId)
         LOG.info("Found {} series to transfer", series.size)
         val updatedSeries = if (!dryRun) {
@@ -111,6 +111,8 @@ open class TransferSupplierController(private val supplierRepository: SupplierRe
 
         return SupplierTransferResult(
             dryRun = dryRun,
+            source = source.name,
+            target = target.name,
             series = series.size,
             products = products.size,
             serviceJobs = serviceJobs.size,
@@ -129,6 +131,8 @@ open class TransferSupplierController(private val supplierRepository: SupplierRe
 
 data class SupplierTransferResult(
     val dryRun: Boolean,
+    val source: String,
+    val target: String,
     val series: Int,
     val products: Int,
     val serviceJobs: Int,
