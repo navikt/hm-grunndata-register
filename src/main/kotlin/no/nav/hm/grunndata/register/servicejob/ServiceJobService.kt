@@ -21,7 +21,8 @@ import kotlin.collections.map
 open class ServiceJobService(
     private val serviceJobRepository: ServiceJobRepository,
     private val serviceJobEventHandler: ServiceJobEventHandler,
-    private val serviceAgreementRepository: ServiceAgreementRepository
+    private val serviceAgreementRepository: ServiceAgreementRepository,
+    private val serviceJobDTOMapper: ServiceJobDTOMapper
 ) {
 
 
@@ -37,8 +38,8 @@ open class ServiceJobService(
         isUpdate: Boolean = false
     ): ServiceJob {
         val saved = if (isUpdate) update(serviceJob) else save(serviceJob)
-        if (saved.draftStatus == DraftStatus.DONE) {
-            serviceJobEventHandler.queueDTORapidEvent(saved.toDTO(), eventName = EventName.registeredServiceJobV1)
+        if (saved.canCreateEvent()) {
+            serviceJobEventHandler.queueDTORapidEvent(serviceJobDTOMapper.toDTO(saved), eventName = EventName.registeredServiceJobV1)
         }
         return saved
     }
@@ -46,41 +47,9 @@ open class ServiceJobService(
     open suspend fun queueServiceJobEventIfNotDraft(
         serviceJob: ServiceJob
     ) {
-        if (serviceJob.draftStatus == DraftStatus.DONE) {
-            serviceJobEventHandler.queueDTORapidEvent(serviceJob.toDTO(), eventName = EventName.registeredServiceJobV1)
+        if (serviceJob.canCreateEvent()) {
+            serviceJobEventHandler.queueDTORapidEvent(serviceJobDTOMapper.toDTO(serviceJob), eventName = EventName.registeredServiceJobV1)
         }
-    }
-
-    private suspend fun ServiceJob.toDTO(): ServiceJobDTO {
-        val agreements = serviceAgreementRepository.findByServiceId(id).map { agree ->
-            ServiceAgreementInfo(
-                agreementId = agree.agreementId,
-                status = agree.status,
-                published = agree.published,
-                expired = agree.expired
-            )
-        }
-        return ServiceJobDTO(
-            id = id,
-            title = title,
-            supplierId = supplierId,
-            supplierRef = supplierRef,
-            hmsNr = hmsArtNr,
-            isoCategory = isoCategory,
-            published = published,
-            expired = expired,
-            updated = updated,
-            draftStatus = draftStatus,
-            status = status,
-            created = created,
-            updatedBy = updatedBy,
-            createdBy = createdBy,
-            createdByUser = createdByUser,
-            updatedByUser = updatedByUser,
-            attributes = attributes,
-            agreements = agreements,
-            version = version
-        )
     }
 
     private suspend fun save(serviceJob: ServiceJob): ServiceJob {
@@ -105,7 +74,7 @@ open class ServiceJobService(
 
         val serviceIds = agreements.map { it.serviceId }.toSet()
         val jobs = serviceJobRepository.findAll().filter { it.id in serviceIds }
-        return jobs.map { it.toDTO() }.toList()
+        return jobs.map { serviceJobDTOMapper.toDTO(it) }.toList()
     }
 
     suspend fun findServiceJobEntitiesByAgreementId(agreementId: UUID): List<ServiceJob> {
@@ -142,7 +111,7 @@ open class ServiceJobService(
 
         val saved = update(updated)
         queueServiceJobEventIfNotDraft(saved)
-        return saved.toDTO()
+        return serviceJobDTOMapper.toDTO(saved)
     }
 
     @Transactional
