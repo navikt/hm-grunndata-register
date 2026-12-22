@@ -23,9 +23,9 @@ interface Iso22AdminApiClient {
     @Put(uri = "${Iso22AdminController.ADMIN_API_V22_ISO}/{isocode}", consumes = [MediaType.APPLICATION_JSON])
     fun updateIso(@CookieValue("JWT") jwt: String, isocode: String, @Body iso: String): HttpResponse<Iso22DTO>
 
-    @Get("/api/v22/isocategories")
+    @Get("/internal/v22/isocategories")
     fun getAllCategories(): List<IsoCategory22DTO>
 
-    @Get("/api/v22/isocategories/{isocode}")
+    @Get("/internal/v22/isocategories/{isocode}")
     fun getCategory(isocode: String): IsoCategory22DTO?
 }
