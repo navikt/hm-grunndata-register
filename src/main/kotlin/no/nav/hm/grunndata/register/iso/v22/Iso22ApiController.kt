@@ -2,12 +2,12 @@ package no.nav.hm.grunndata.register.iso.v22
 
 import io.micronaut.http.annotation.Controller
 import io.micronaut.http.annotation.Get
-import io.micronaut.openapi.visitor.security.SecurityRule
 import io.micronaut.security.annotation.Secured
 import io.swagger.v3.oas.annotations.tags.Tag
 import no.nav.hm.grunndata.rapid.dto.IsoCategory22DTO
+import no.nav.hm.grunndata.register.security.Roles
 
-@Secured(SecurityRule.IS_ANONYMOUS)
+@Secured(Roles.ROLE_ADMIN, Roles.ROLE_SUPPLIER)
 @Controller("/api/v22/isocategories")
 @Tag(name="Vendor IsoCategory22")
 class Iso22ApiController(private val iso22Service: Iso22Service) {
